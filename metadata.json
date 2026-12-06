@@ -1,0 +1,8 @@
+{
+  "name": "Kani — Expressive Color Calculator",
+  "description": "An expressive, color-tone-based Basic & Scientific calculator with Tamil/English bilingual switching, Day/Night themes, Mobile/Desktop layout modes, and full offline Flutter source code.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

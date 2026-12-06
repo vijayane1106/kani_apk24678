@@ -1,0 +1,579 @@
+<div
+  class="min-h-screen flex flex-col transition-colors duration-200"
+  [style.background-color]="scheme().canvas"
+  [style.color]="scheme().textPrimary"
+>
+  <!-- Top App Header with Required Switches -->
+  <header
+    class="sticky top-0 z-30 border-b backdrop-blur-md transition-colors duration-200"
+    [style.background-color]="scheme().headerBg"
+    [style.border-color]="scheme().chassisBorder"
+  >
+    <div
+      class="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3"
+    >
+      <!-- Brand Wordmark -->
+      <div class="flex items-center gap-2 shrink-0">
+        <span
+          class="w-8 h-8 rounded-xl flex items-center justify-center shadow-sm"
+          [style.background-color]="scheme().accentBg"
+          [style.color]="scheme().accentText"
+          aria-hidden="true"
+        >
+          <mat-icon class="text-[20px]">calculate</mat-icon>
+        </span>
+        <span class="text-base sm:text-lg font-bold tracking-tight whitespace-nowrap">
+          {{ strings().brandName }}
+        </span>
+      </div>
+
+      <!-- Expressive Header Controls: Basic/Scientific, Tamil/English, Day/Night, Mobile/Desktop, Flutter Code -->
+      <nav
+        aria-label="Calculator controls"
+        class="flex items-center gap-1 sm:gap-2 shrink-0"
+      >
+        <!-- 1. Basic / Scientific Mode Switch -->
+        <div
+          class="inline-flex items-center p-1 rounded-xl shrink-0"
+          role="group"
+          aria-label="Calculator mode"
+          [style.background-color]="scheme().segBg"
+        >
+          <button
+            type="button"
+            (click)="setMode('basic')"
+            [attr.aria-pressed]="mode() === 'basic'"
+            aria-label="Basic mode"
+            class="min-h-[34px] sm:min-h-[36px] px-2 sm:px-3 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
+            [style.background-color]="mode() === 'basic' ? scheme().segActiveBg : 'transparent'"
+            [style.color]="mode() === 'basic' ? scheme().segActiveText : scheme().textSecondary"
+          >
+            <mat-icon class="text-[17px]">calculate</mat-icon>
+            <span class="hidden sm:inline">{{ strings().basicMode }}</span>
+          </button>
+          <button
+            type="button"
+            (click)="setMode('scientific')"
+            [attr.aria-pressed]="mode() === 'scientific'"
+            aria-label="Scientific mode"
+            class="min-h-[34px] sm:min-h-[36px] px-2 sm:px-3 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
+            [style.background-color]="mode() === 'scientific' ? scheme().segActiveBg : 'transparent'"
+            [style.color]="mode() === 'scientific' ? scheme().segActiveText : scheme().textSecondary"
+          >
+            <mat-icon class="text-[17px]">science</mat-icon>
+            <span class="hidden sm:inline">{{ strings().scientificMode }}</span>
+          </button>
+        </div>
+
+        <!-- 2. Tamil / English Language Switch -->
+        <button
+          type="button"
+          (click)="toggleLanguage()"
+          [attr.aria-label]="lang() === 'en' ? 'Switch language to Tamil' : 'Switch language to English'"
+          class="min-h-[40px] sm:min-h-[44px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+          [style.background-color]="scheme().chassis"
+          [style.border-color]="scheme().chassisBorder"
+          [style.color]="scheme().textPrimary"
+        >
+          <mat-icon class="text-[17px] sm:text-[18px]" [style.color]="scheme().accentRing">translate</mat-icon>
+          <span>{{ lang() === 'en' ? 'தமிழ்' : 'EN' }}</span>
+        </button>
+
+        <!-- 3. Day / Night Theme Switch Icon -->
+        <button
+          type="button"
+          (click)="toggleNight()"
+          [attr.aria-label]="isNight() ? 'Switch to Day mode' : 'Switch to Night mode'"
+          [attr.title]="isNight() ? strings().dayMode : strings().nightMode"
+          class="min-h-[40px] min-w-[40px] sm:min-h-[44px] sm:min-w-[44px] px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-semibold border flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+          [style.background-color]="scheme().chassis"
+          [style.border-color]="scheme().chassisBorder"
+          [style.color]="scheme().textPrimary"
+        >
+          <mat-icon class="text-[18px] sm:text-[19px]">
+            {{ isNight() ? 'light_mode' : 'dark_mode' }}
+          </mat-icon>
+          <span class="hidden md:inline">
+            {{ isNight() ? strings().dayMode : strings().nightMode }}
+          </span>
+        </button>
+
+        <!-- 4. Mobile / Desktop Layout Switch Icons -->
+        <div
+          class="hidden sm:inline-flex items-center p-1 rounded-xl shrink-0"
+          role="group"
+          aria-label="Viewport layout switch"
+          [style.background-color]="scheme().segBg"
+        >
+          <button
+            type="button"
+            (click)="setLayoutMode('mobile')"
+            [attr.aria-pressed]="layoutMode() === 'mobile'"
+            aria-label="Mobile layout view"
+            [attr.title]="strings().mobileView"
+            class="min-h-[36px] min-w-[36px] px-2 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer transition-colors"
+            [style.background-color]="layoutMode() === 'mobile' ? scheme().segActiveBg : 'transparent'"
+            [style.color]="layoutMode() === 'mobile' ? scheme().segActiveText : scheme().textSecondary"
+          >
+            <mat-icon class="text-[18px]">smartphone</mat-icon>
+          </button>
+          <button
+            type="button"
+            (click)="setLayoutMode('desktop')"
+            [attr.aria-pressed]="layoutMode() === 'desktop'"
+            aria-label="Desktop layout view"
+            [attr.title]="strings().desktopView"
+            class="min-h-[36px] min-w-[36px] px-2 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer transition-colors"
+            [style.background-color]="layoutMode() === 'desktop' ? scheme().segActiveBg : 'transparent'"
+            [style.color]="layoutMode() === 'desktop' ? scheme().segActiveText : scheme().textSecondary"
+          >
+            <mat-icon class="text-[18px]">desktop_windows</mat-icon>
+          </button>
+        </div>
+
+        <!-- 5. Offline Flutter App Code Drawer Button -->
+        <button
+          type="button"
+          (click)="showFlutterModal.set(true)"
+          aria-label="View offline Flutter app code"
+          class="min-h-[40px] min-w-[40px] sm:min-h-[44px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer shadow-sm transition-colors"
+          [style.background-color]="scheme().accentBg"
+          [style.color]="scheme().accentText"
+        >
+          <mat-icon class="text-[18px]">code</mat-icon>
+          <span class="hidden lg:inline">{{ strings().flutterCode }}</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-7 flex flex-col gap-5">
+    <!-- Expressive Color Tone Selector Bar -->
+    <section
+      aria-label="Color tone selector"
+      class="w-full rounded-2xl border px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+      [style.background-color]="scheme().chassis"
+      [style.border-color]="scheme().chassisBorder"
+    >
+      <div class="flex items-center gap-2">
+        <mat-icon class="text-[19px]" [style.color]="scheme().accentRing">palette</mat-icon>
+        <span class="text-sm font-semibold" [style.color]="scheme().textSecondary">
+          {{ strings().colorToneLabel }}
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        @for (tone of tones; track tone.id) {
+          <button
+            type="button"
+            (click)="toneId.set(tone.id)"
+            [attr.aria-pressed]="toneId() === tone.id"
+            [attr.aria-label]="'Select ' + tone.nameEn + ' color tone'"
+            class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-2 whitespace-nowrap cursor-pointer transition-all"
+            [style.background-color]="toneId() === tone.id ? scheme().accentSoft : 'transparent'"
+            [style.border-color]="toneId() === tone.id ? tone.swatch : scheme().chassisBorder"
+            [style.color]="scheme().textPrimary"
+          >
+            <span
+              class="w-3.5 h-3.5 rounded-full shrink-0 ring-1 ring-black/15 dark:ring-white/30"
+              [style.background-color]="tone.swatch"
+              aria-hidden="true"
+            ></span>
+            <span>{{ lang() === 'ta' ? tone.nameTa : tone.nameEn }}</span>
+          </button>
+        }
+      </div>
+    </section>
+
+    <!-- Desktop Studio Layout vs Framed Mobile Preview -->
+    @if (layoutMode() === 'desktop') {
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch flex-1">
+        <!-- Left 7 Columns: Expressive Calculator -->
+        <section
+          aria-label="Calculator"
+          class="lg:col-span-7 rounded-3xl border p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-sm"
+          [style.background-color]="scheme().chassis"
+          [style.border-color]="scheme().chassisBorder"
+        >
+          <!-- Tonal Display Screen -->
+          <div
+            class="rounded-2xl border p-4 sm:p-5 flex flex-col justify-between"
+            [class]="mode() === 'scientific' ? 'min-h-[128px]' : 'min-h-[152px]'"
+            [style.background-color]="scheme().displayBg"
+            [style.border-color]="scheme().displayBorder"
+          >
+            <!-- Top Display Meta Row (Clean unboxed typography, no pill sandwiches) -->
+            <div class="flex items-center justify-between gap-4 text-xs font-semibold">
+              <div class="flex items-center gap-3" [style.color]="scheme().textSecondary">
+                <span>
+                  {{ mode() === 'scientific' ? strings().scientificMode : strings().basicMode }}
+                </span>
+                @if (mode() === 'scientific') {
+                  <span aria-hidden="true">·</span>
+                  <button
+                    type="button"
+                    (click)="toggleAngleUnit()"
+                    class="cursor-pointer underline-offset-4 hover:underline font-bold"
+                    [style.color]="scheme().accentRing"
+                  >
+                    {{ angleUnit() === 'DEG' ? strings().angleDeg : strings().angleRad }}
+                  </button>
+                }
+                @if (memory() !== 0) {
+                  <span aria-hidden="true">·</span>
+                  <span class="font-mono-tabular">
+                    {{ strings().memoryLabel }}: {{ formattedMemory() }}
+                  </span>
+                }
+              </div>
+
+              <button
+                type="button"
+                (click)="copyDisplayValue()"
+                [attr.aria-label]="strings().copyResult"
+                class="flex items-center gap-1 cursor-pointer hover:opacity-80 transition-opacity whitespace-nowrap"
+                [style.color]="scheme().textSecondary"
+              >
+                <mat-icon class="text-[16px]">
+                  {{ copiedResult() ? 'check' : 'content_copy' }}
+                </mat-icon>
+                <span>{{ copiedResult() ? strings().copiedResult : strings().copyResult }}</span>
+              </button>
+            </div>
+
+            <!-- Expression Line -->
+            <div class="mt-3 text-right overflow-x-auto whitespace-nowrap">
+              <span
+                class="font-mono-tabular text-base sm:text-lg font-medium tracking-tight"
+                [style.color]="scheme().textSecondary"
+                data-testid="expression-display"
+              >
+                {{ expression() || '\u00A0' }}
+              </span>
+            </div>
+
+            <!-- Primary Value / Error Readout -->
+            <div class="mt-1 flex items-baseline justify-end gap-3 overflow-x-auto">
+              @if (errorCode(); as err) {
+                <div
+                  class="flex items-center gap-2 text-rose-600 dark:text-rose-400 font-semibold text-xl sm:text-2xl"
+                  role="alert"
+                  data-testid="error-display"
+                >
+                  <mat-icon class="text-[22px]">error_outline</mat-icon>
+                  <span>{{ strings().errors[err] }}</span>
+                </div>
+              } @else {
+                <span
+                  class="font-mono-tabular text-4xl sm:text-5xl font-bold tracking-tight"
+                  data-testid="result-display"
+                >
+                  {{ displayValue() }}
+                </span>
+              }
+            </div>
+
+            <!-- Subtle Live Preview Result -->
+            <div class="mt-1.5 text-right min-h-[20px]">
+              @if (livePreview(); as preview) {
+                <span
+                  class="font-mono-tabular text-sm font-medium"
+                  [style.color]="scheme().accentRing"
+                  data-testid="live-preview"
+                >
+                  = {{ preview }}
+                </span>
+              }
+            </div>
+          </div>
+
+          <!-- Keypad -->
+          <app-calculator-keypad
+            [mode]="mode()"
+            [scheme]="scheme()"
+            [isSecond]="isSecond()"
+            [angleUnit]="angleUnit()"
+            [strings]="strings()"
+            [memoryActive]="memory() !== 0"
+            (keyPress)="onKeyPress($event)"
+            (toggleSecond)="isSecond.set(!isSecond())"
+            (toggleAngle)="toggleAngleUnit()"
+            (memoryAction)="onMemoryAction($event)"
+          />
+        </section>
+
+        <!-- Right 5 Columns: Calculation Tape & Quick Constants -->
+        <aside
+          aria-label="Calculation history and quick tools"
+          class="lg:col-span-5 rounded-3xl border p-5 sm:p-6 flex flex-col justify-between gap-5 shadow-sm"
+          [style.background-color]="scheme().chassis"
+          [style.border-color]="scheme().chassisBorder"
+        >
+          <div class="flex flex-col flex-1 min-h-[280px]">
+            <div
+              class="flex items-center justify-between gap-4 pb-3 border-b"
+              [style.border-color]="scheme().chassisBorder"
+            >
+              <div>
+                <h2 class="text-base font-bold tracking-tight">
+                  {{ strings().historyTitle }}
+                </h2>
+                <p class="text-xs mt-0.5" [style.color]="scheme().textMuted">
+                  {{ strings().reuseHint }}
+                </p>
+              </div>
+              @if (history().length > 0) {
+                <button
+                  type="button"
+                  (click)="clearHistory()"
+                  class="min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors"
+                  [style.background-color]="scheme().accentSoft"
+                  [style.color]="scheme().opKeyText"
+                >
+                  <mat-icon class="text-[16px]">delete_outline</mat-icon>
+                  <span>{{ strings().clearHistory }}</span>
+                </button>
+              }
+            </div>
+
+            <!-- Tape List -->
+            <div class="flex-1 overflow-y-auto py-3 max-h-[340px]" data-testid="history-list">
+              @if (history().length === 0) {
+                <div
+                  class="h-full min-h-[200px] flex flex-col items-center justify-center text-center px-4"
+                >
+                  <mat-icon
+                    class="text-[36px] mb-2 opacity-60"
+                    [style.color]="scheme().textMuted"
+                  >
+                    receipt_long
+                  </mat-icon>
+                  <p class="text-sm font-semibold" [style.color]="scheme().textSecondary">
+                    {{ strings().emptyHistoryTitle }}
+                  </p>
+                  <p class="text-xs mt-1 max-w-[24ch]" [style.color]="scheme().textMuted">
+                    {{ strings().emptyHistoryHint }}
+                  </p>
+                </div>
+              } @else {
+                <div class="flex flex-col">
+                  @for (item of history(); track item.id; let last = $last) {
+                    <button
+                      type="button"
+                      (click)="loadHistoryItem(item)"
+                      class="w-full text-right py-3 px-2.5 cursor-pointer transition-colors hover:bg-black/5 dark:hover:bg-white/5 flex flex-col items-end"
+                      [class.border-b]="!last"
+                      [style.border-color]="scheme().chassisBorder"
+                    >
+                      <span
+                        class="font-mono-tabular text-xs"
+                        [style.color]="scheme().textSecondary"
+                      >
+                        {{ item.expression }}
+                      </span>
+                      <span class="font-mono-tabular text-lg font-bold mt-0.5">
+                        = {{ item.resultDisplay }}
+                      </span>
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Quick Constants & Keyboard Shortcuts (Clean hairline separation) -->
+          <div
+            class="pt-4 border-t flex flex-col gap-4"
+            [style.border-color]="scheme().chassisBorder"
+          >
+            <div>
+              <h3 class="text-xs font-semibold mb-2" [style.color]="scheme().textSecondary">
+                {{ strings().constantsTitle }}
+              </h3>
+              <div class="grid grid-cols-4 gap-2">
+                <button
+                  type="button"
+                  (click)="insertConstant('π')"
+                  class="min-h-[40px] rounded-xl border text-xs font-semibold font-mono-tabular cursor-pointer"
+                  [style.background-color]="scheme().fnKeyBg"
+                  [style.border-color]="scheme().chassisBorder"
+                  [style.color]="scheme().fnKeyText"
+                >
+                  π
+                </button>
+                <button
+                  type="button"
+                  (click)="insertConstant('e')"
+                  class="min-h-[40px] rounded-xl border text-xs font-semibold font-mono-tabular cursor-pointer"
+                  [style.background-color]="scheme().fnKeyBg"
+                  [style.border-color]="scheme().chassisBorder"
+                  [style.color]="scheme().fnKeyText"
+                >
+                  e
+                </button>
+                <button
+                  type="button"
+                  (click)="insertConstant('1.61803399')"
+                  aria-label="Golden ratio phi"
+                  class="min-h-[40px] rounded-xl border text-xs font-semibold font-mono-tabular cursor-pointer"
+                  [style.background-color]="scheme().fnKeyBg"
+                  [style.border-color]="scheme().chassisBorder"
+                  [style.color]="scheme().fnKeyText"
+                >
+                  φ
+                </button>
+                <button
+                  type="button"
+                  (click)="insertConstant('√(2)')"
+                  aria-label="Square root of 2"
+                  class="min-h-[40px] rounded-xl border text-xs font-semibold font-mono-tabular cursor-pointer"
+                  [style.background-color]="scheme().fnKeyBg"
+                  [style.border-color]="scheme().chassisBorder"
+                  [style.color]="scheme().fnKeyText"
+                >
+                  √2
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-xs" [style.color]="scheme().textMuted">
+              <span>{{ strings().shortcutEval }}</span>
+              <span>{{ strings().shortcutClear }}</span>
+              <span>{{ strings().shortcutBackspace }}</span>
+              <span>{{ strings().shortcutMode }}</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    } @else {
+      <!-- Mobile Device Frame Preview -->
+      <div class="flex-1 flex items-center justify-center py-2" data-testid="mobile-preview-frame">
+        <div
+          class="w-full max-w-[390px] rounded-[2.5rem] border-[6px] p-4 shadow-xl flex flex-col gap-3.5 transition-all duration-200"
+          [style.background-color]="scheme().chassis"
+          [style.border-color]="isNight() ? '#2E2E36' : '#D4D4D8'"
+        >
+          <!-- Mobile Speaker / Top Notch Indicator + History Drawer Toggle -->
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs font-semibold" [style.color]="scheme().textSecondary">
+              {{ mode() === 'scientific' ? strings().scientificMode : strings().basicMode }}
+            </span>
+            <div
+              class="w-16 h-1.5 rounded-full"
+              [style.background-color]="scheme().chassisBorder"
+              aria-hidden="true"
+            ></div>
+            <button
+              type="button"
+              (click)="showMobileHistory.set(!showMobileHistory())"
+              aria-label="Toggle mobile history"
+              class="min-h-[36px] min-w-[36px] rounded-lg flex items-center justify-center cursor-pointer"
+              [style.color]="showMobileHistory() ? scheme().accentRing : scheme().textSecondary"
+            >
+              <mat-icon class="text-[20px]">history</mat-icon>
+            </button>
+          </div>
+
+          @if (showMobileHistory()) {
+            <div
+              class="rounded-2xl border p-4 min-h-[360px] flex flex-col justify-between"
+              [style.background-color]="scheme().displayBg"
+              [style.border-color]="scheme().displayBorder"
+            >
+              <div class="flex items-center justify-between pb-2 border-b" [style.border-color]="scheme().chassisBorder">
+                <span class="text-sm font-bold">{{ strings().historyTitle }}</span>
+                @if (history().length > 0) {
+                  <button
+                    type="button"
+                    (click)="clearHistory()"
+                    class="text-xs font-semibold cursor-pointer"
+                    [style.color]="scheme().accentRing"
+                  >
+                    {{ strings().clearHistory }}
+                  </button>
+                }
+              </div>
+              <div class="flex-1 overflow-y-auto py-2 max-h-[320px]">
+                @if (history().length === 0) {
+                  <p class="text-xs text-center py-12" [style.color]="scheme().textMuted">
+                    {{ strings().emptyHistoryTitle }}
+                  </p>
+                } @else {
+                  @for (item of history(); track item.id) {
+                    <button
+                      type="button"
+                      (click)="loadHistoryItem(item)"
+                      class="w-full text-right py-2.5 px-2 rounded-lg cursor-pointer flex flex-col items-end"
+                    >
+                      <span class="font-mono-tabular text-xs" [style.color]="scheme().textSecondary">
+                        {{ item.expression }}
+                      </span>
+                      <span class="font-mono-tabular text-base font-bold">
+                        = {{ item.resultDisplay }}
+                      </span>
+                    </button>
+                  }
+                }
+              </div>
+            </div>
+          } @else {
+            <!-- Mobile Display -->
+            <div
+              class="rounded-2xl border p-4 flex flex-col justify-end min-h-[126px]"
+              [style.background-color]="scheme().displayBg"
+              [style.border-color]="scheme().displayBorder"
+            >
+              <div class="text-right overflow-x-auto whitespace-nowrap">
+                <span class="font-mono-tabular text-sm" [style.color]="scheme().textSecondary">
+                  {{ expression() || '\u00A0' }}
+                </span>
+              </div>
+              <div class="mt-1 text-right overflow-x-auto">
+                @if (errorCode(); as err) {
+                  <span class="text-rose-600 dark:text-rose-400 font-semibold text-lg">
+                    {{ strings().errors[err] }}
+                  </span>
+                } @else {
+                  <span class="font-mono-tabular text-3xl font-bold tracking-tight">
+                    {{ displayValue() }}
+                  </span>
+                }
+              </div>
+              @if (livePreview(); as preview) {
+                <div class="text-right mt-0.5">
+                  <span class="font-mono-tabular text-xs font-medium" [style.color]="scheme().accentRing">
+                    = {{ preview }}
+                  </span>
+                </div>
+              }
+            </div>
+
+            <!-- Mobile Keypad -->
+            <app-calculator-keypad
+              [mode]="mode()"
+              [scheme]="scheme()"
+              [isSecond]="isSecond()"
+              [angleUnit]="angleUnit()"
+              [strings]="strings()"
+              [isCompact]="true"
+              [memoryActive]="memory() !== 0"
+              (keyPress)="onKeyPress($event)"
+              (toggleSecond)="isSecond.set(!isSecond())"
+              (toggleAngle)="toggleAngleUnit()"
+              (memoryAction)="onMemoryAction($event)"
+            />
+          }
+        </div>
+      </div>
+    }
+  </main>
+
+  @if (showFlutterModal()) {
+    <app-flutter-code-modal
+      [scheme]="scheme()"
+      [strings]="strings()"
+      (closed)="showFlutterModal.set(false)"
+    />
+  }
+</div>
